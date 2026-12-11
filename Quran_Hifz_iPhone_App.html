@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hifz Companion" />
+  <meta name="theme-color" content="#0B4F3F" />
+  <title>Hifz Companion — Quran Memorization Tracker</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F6A54'/%3E%3Cstop offset='100%25' stop-color='%2307352A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M108 42a46 46 0 1 0 32 79 36 36 0 1 1-32-79z' fill='%23E8C468'/%3E%3Ccircle cx='120' cy='58' r='6' fill='%23E8C468'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F4F6F5;
+      --surface: #FFFFFF;
+      --surface-2: #EEF2F0;
+      --text: #10201B;
+      --text-muted: #5C6F68;
+      --primary: #0D6B52;
+      --primary-dark: #084C3A;
+      --primary-soft: #E3F3EE;
+      --gold: #C9963B;
+      --gold-soft: #FDF5E6;
+      --danger: #D14343;
+      --danger-soft: #FDECEC;
+      --warning: #D97706;
+      --warning-soft: #FEF3C7;
+      --border: rgba(16, 32, 27, 0.08);
+      --shadow: 0 4px 16px rgba(10, 35, 28, 0.06);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.dark {
+      --bg: #0A1210;
+      --surface: #13201C;
+      --surface-2: #1B2C27;
+      --text: #EDF5F2;
+      --text-muted: #8FA89F;
+      --primary: #22A884;
+      --primary-dark: #168265;
+      --primary-soft: rgba(34, 168, 132, 0.16);
+      --gold: #E4B45C;
+      --gold-soft: rgba(228, 180, 92, 0.15);
+      --danger: #F06A6A;
+      --danger-soft: rgba(240, 106, 106, 0.16);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --border: rgba(237, 245, 242, 0.08);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      height: 100%;
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: grid;
+      place-items: center;
+      color: #E8C468;
+      font-size: 18px;
+      box-shadow: 0 3px 10px rgba(13, 107, 82, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Main Content */
+    .content {
+      flex: 1;
+      padding: 16px 16px calc(92px + var(--safe-bottom));
+    }
+
+    .tab-view { display: none; animation: fadeIn 0.18s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.2px;
+    }
+
+    /* Hero Progress Card */
+    .hero-card {
+      background: linear-gradient(145deg, #0D6B52, #073B2D);
+      color: #FFFFFF;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 96px;
+      height: 96px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .ring-sub {
+      font-size: 10px;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .hero-stats {
+      flex: 1;
+    }
+
+    .hero-verses {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 2px;
+    }
+
+    .hero-verses span {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
+    .hero-meta {
+      font-size: 12.5px;
+      opacity: 0.88;
+      margin-bottom: 8px;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .kpi-item {
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    /* Sabaq / Sabqi / Manzil Routine Cards */
+    .routine-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .routine-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .routine-row:active { transform: scale(0.985); }
+
+    .routine-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: #fff;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .routine-row.done .routine-check {
+      background: var(--primary);
+    }
+
+    .routine-row.done .routine-name {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .routine-info { flex: 1; }
+    .routine-name { font-size: 14px; font-weight: 700; }
+    .routine-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-green { background: var(--primary-soft); color: var(--primary); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+    .badge-gray { background: var(--surface-2); color: var(--text-muted); }
+
+    /* Filters & Search */
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .search-box:focus { border-color: var(--primary); }
+
+    .pills-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .pills-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .select-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    select, input[type="number"], input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Surah List Item */
+    .surah-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .surah-card:active { transform: scale(0.985); }
+
+    .surah-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .surah-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .surah-card.memorized .surah-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .surah-names { flex: 1; min-width: 0; }
+    .surah-en { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .surah-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .surah-ar { font-size: 19px; font-weight: 600; color: var(--primary); font-family: "Geeza Pro", "Amiri", serif; }
+
+    .prog-track {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #2EC49A);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .surah-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Mistakes Item */
+    .mistake-item {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .mistake-item.corrected { opacity: 0.65; }
+
+    .mistake-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mistake-note {
+      font-size: 13.5px;
+      color: var(--text);
+      margin: 6px 0 10px;
+      line-height: 1.4;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-gold { background: var(--gold-soft); color: var(--gold); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-gray { background: var(--surface-2); color: var(--text); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    /* Bottom Nav */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .tab-btn {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+      position: relative;
+    }
+
+    .tab-btn .tab-ico { font-size: 20px; line-height: 1; }
+    .tab-btn.active { color: var(--primary); }
+
+    .tab-dot {
+      position: absolute;
+      top: 1px;
+      right: calc(50% - 16px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Bottom Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 12px 18px calc(24px + var(--safe-bottom));
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      margin: 0 auto 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stepper-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stepper-row button {
+      flex: 1;
+      min-width: 48px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10201B;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">☽</div>
+        <div>
+          <h1>Hifz Companion</h1>
+          <small id="headerSubtitle">Quran Memorization Tracker</small>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- TAB 1: TODAY / DASHBOARD -->
+      <section id="tab-today" class="tab-view active">
+        <div class="card hero-card">
+          <div class="hero-top">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="9"></circle>
+                <circle id="progressRing" cx="50" cy="50" r="42" fill="none" stroke="#E8C468" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-pct" id="heroPct">0.0%</div>
+                <div class="ring-sub">Memorized</div>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-verses"><span id="heroMem">0</span> <span>/ 6,236 ayahs</span></div>
+              <div class="hero-meta" id="heroEst">Est. finish: Set your daily goal</div>
+              <div class="streak-pill">🔥 <span id="streakCount">0</span>-day streak</div>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-item">
+              <div class="kpi-val" id="kpiSurahsDone">0/114</div>
+              <div class="kpi-lbl">Surahs Done</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-val" id="kpiRemaining">6,236</div>
+              <div class="kpi-lbl">Remaining</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-val" id="kpiOpenMistakes">0</div>
+              <div class="kpi-lbl">Open Mistakes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Today's Hifz Routine</h2>
+            <span class="badge badge-green" id="todayDateBadge"></span>
+          </div>
+          <div class="routine-grid" id="routineList">
+            <div class="routine-row" data-key="sabaq">
+              <div class="routine-check">✓</div>
+              <div class="routine-info">
+                <div class="routine-name">Sabaq (New Memorization)</div>
+                <div class="routine-desc" id="sabaqDesc">Target: 5 new verses today</div>
+              </div>
+              <span class="badge badge-green">New</span>
+            </div>
+            <div class="routine-row" data-key="sabqi">
+              <div class="routine-check">✓</div>
+              <div class="routine-info">
+                <div class="routine-name">Sabqi (Recent Revision)</div>
+                <div class="routine-desc">Review the last 5–7 days of newly memorized ayahs</div>
+              </div>
+              <span class="badge badge-gold">Recent</span>
+            </div>
+            <div class="routine-row" data-key="manzil">
+              <div class="routine-check">✓</div>
+              <div class="routine-info">
+                <div class="routine-name">Manzil (Long-Term Retention)</div>
+                <div class="routine-desc">Rotate older memorized Surahs to keep them strong</div>
+              </div>
+              <span class="badge badge-gray">Retention</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Due for Revision</h2>
+            <span class="badge badge-warn" id="dueCountBadge">0 due</span>
+          </div>
+          <div id="revisionQueue"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SURAHS -->
+      <section id="tab-surahs" class="tab-view">
+        <input type="text" id="surahSearch" class="search-box" placeholder="Search Surah by name, Arabic, or #..." />
+        <div class="pills-row" id="statusFilters">
+          <button class="pill active" data-filter="all">All (114)</button>
+          <button class="pill" data-filter="in_progress">In Progress</button>
+          <button class="pill" data-filter="memorized">Memorized</button>
+          <button class="pill" data-filter="not_started">Not Started</button>
+          <button class="pill" data-filter="mistakes">Has Mistakes</button>
+        </div>
+        <div class="select-row">
+          <select id="juzFilter">
+            <option value="all">All 30 Juz</option>
+          </select>
+          <select id="sortSelect">
+            <option value="asc">Surah 1 → 114</option>
+            <option value="desc">Juz 30 First (114 → 1)</option>
+            <option value="short">Shortest First</option>
+            <option value="mistakes">Most Mistakes</option>
+          </select>
+        </div>
+        <div id="surahList"></div>
+      </section>
+
+      <!-- TAB 3: MISTAKES -->
+      <section id="tab-mistakes" class="tab-view">
+        <div class="card-header" style="margin-bottom:10px;">
+          <h2 class="card-title" style="font-size:18px;">Mistakes & Mutashabihat</h2>
+          <button class="btn btn-primary btn-sm" id="openNewMistakeBtn">+ Log Mistake</button>
+        </div>
+        <div class="pills-row" id="mistakeFilters">
+          <button class="pill active" data-mfilter="pending">Pending</button>
+          <button class="pill" data-mfilter="corrected">Corrected</button>
+          <button class="pill" data-mfilter="all">All</button>
+        </div>
+        <div id="mistakesList"></div>
+      </section>
+
+      <!-- TAB 4: PLAN & SYNC -->
+      <section id="tab-plan" class="tab-view">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hifz Pace Calculator</h2>
+            <span class="badge badge-gold">Auto-Plan</span>
+          </div>
+          <label class="field-label">Daily Goal (Verses / Day)</label>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="range" id="paceSlider" min="1" max="30" value="5" style="flex:1;" />
+            <strong id="paceVal" style="min-width:64px; text-align:right;">5 / day</strong>
+          </div>
+          <label class="field-label">Memorization Direction</label>
+          <select id="directionSelect">
+            <option value="desc">Juz 30 Backwards (An-Nas → Al-Baqarah)</option>
+            <option value="asc">Standard Order (Al-Fatihah → An-Nas)</option>
+          </select>
+          <div style="margin-top:14px; padding:12px; border-radius:12px; background:var(--surface-2); font-size:13.5px; line-height:1.5;" id="planSummaryBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Next Up in Your Plan</h2>
+          </div>
+          <div id="upcomingPlanList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Excel / Google Sheets Sync</h2>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); margin-top:0;">Export your live Surah progress as a CSV matching your Excel/Google Sheet columns, or back up/restore your full JSON data.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-block" id="exportCsvBtn">📊 Export CSV for Excel / Sheets</button>
+            <button class="btn btn-soft" style="flex:1;" id="exportJsonBtn">⬇ Backup JSON</button>
+            <button class="btn btn-gray" style="flex:1;" id="importJsonBtn">⬆ Restore JSON</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Install on iPhone Home Screen</h2>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); margin:0; line-height:1.5;">
+            Open this file in <strong>Safari on iPhone</strong>, tap the <strong>Share</strong> icon (square with arrow), and choose <strong>Add to Home Screen</strong>. All progress saves locally on your device and works offline.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button class="tab-btn active" data-tab="today">
+        <span class="tab-ico">🕌</span>
+        <span>Today</span>
+      </button>
+      <button class="tab-btn" data-tab="surahs">
+        <span class="tab-ico">📖</span>
+        <span>Surahs</span>
+      </button>
+      <button class="tab-btn" data-tab="mistakes">
+        <span class="tab-ico">📝</span>
+        <span>Mistakes</span>
+        <span class="tab-dot" id="mistakeBadge" style="display:none;">0</span>
+      </button>
+      <button class="tab-btn" data-tab="plan">
+        <span class="tab-ico">🎯</span>
+        <span>Plan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- SURAH DETAIL SHEET -->
+  <div class="modal-backdrop" id="surahModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <h2 id="mSurahTitle" style="margin:0; font-size:20px;"></h2>
+          <div id="mSurahMeta" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <div id="mSurahArabic" class="surah-ar" style="font-size:24px;"></div>
+      </div>
+
+      <label class="field-label">Memorized Verses (<span id="mMemLabel">0 / 0</span>)</label>
+      <input type="range" id="mMemSlider" min="0" max="100" value="0" />
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="number" id="mMemInput" min="0" style="flex:1;" />
+        <button class="btn btn-primary btn-sm" id="mMarkFullBtn">Mark 100%</button>
+      </div>
+      <div class="stepper-row">
+        <button type="button" data-delta="-5">-5</button>
+        <button type="button" data-delta="-1">-1</button>
+        <button type="button" data-delta="1">+1</button>
+        <button type="button" data-delta="5">+5</button>
+        <button type="button" data-delta="10">+10</button>
+      </div>
+
+      <label class="field-label">Mastery Rating</label>
+      <select id="mMastery">
+        <option value="Not Rated">Not Rated</option>
+        <option value="Mumtaz">Mumtaz (Excellent — 14d review)</option>
+        <option value="Jayyid Jiddan">Jayyid Jiddan (Very Good — 7d review)</option>
+        <option value="Jayyid">Jayyid (Good — 3d review)</option>
+        <option value="Needs Work">Needs Work (1d review)</option>
+      </select>
+
+      <label class="field-label">Notes & Weak Spots</label>
+      <textarea id="mNotes" rows="2" placeholder="e.g., Confused ayah 14 ending with Surah Al-Mulk..."></textarea>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" id="mLogRevisionBtn">✓ Log Revision Today</button>
+        <button class="btn btn-danger" id="mQuickMistakeBtn">+ Mistake</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <a id="mQuranLink" href="https://quran.com/1" target="_blank" rel="noopener" class="btn btn-soft" style="flex:1; text-decoration:none;">🎧 Open Mushaf & Audio</a>
+        <button class="btn btn-gray" id="mCloseBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG MISTAKE SHEET -->
+  <div class="modal-backdrop" id="mistakeModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h2 style="margin:0 0 8px; font-size:19px;">Log Recitation Mistake</h2>
+      <label class="field-label">Surah</label>
+      <select id="errSurah"></select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="field-label">Ayah #</label>
+          <input type="number" id="errAyah" min="1" placeholder="e.g. 15" />
+        </div>
+        <div>
+          <label class="field-label">Mistake Type</label>
+          <select id="errType">
+            <option value="Skipped Word">Skipped Word</option>
+            <option value="Tajweed">Tajweed / Vowel</option>
+            <option value="Mutashabihat">Mutashabihat (Similar Verse)</option>
+            <option value="Verse Ending">Verse Ending</option>
+            <option value="Hesitation">Hesitation / Forgot</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Details / Correction Note</label>
+      <textarea id="errNote" rows="3" placeholder="What happened and how to remember it correctly..."></textarea>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" id="saveMistakeBtn">Save Mistake</button>
+        <button class="btn btn-gray" id="closeMistakeBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SURAHS_DATA = [
+      [1,"Al-Fatihah","الفاتحة","1","Meccan",7],
+      [2,"Al-Baqarah","البقرة","1-3","Medinan",286],
+      [3,"Ali 'Imran","آل عمران","3-4","Medinan",200],
+      [4,"An-Nisa","النساء","4-6","Medinan",176],
+      [5,"Al-Ma'idah","المائدة","6-7","Medinan",120],
+      [6,"Al-An'am","الأنعام","7-8","Meccan",165],
+      [7,"Al-A'raf","الأعراف","8-9","Meccan",206],
+      [8,"Al-Anfal","الأنفال","9-10","Medinan",75],
+      [9,"At-Tawbah","التوبة","10-11","Medinan",129],
+      [10,"Yunus","يونس","11","Meccan",109],
+      [11,"Hud","هود","11-12","Meccan",123],
+      [12,"Yusuf","يوسف","12-13","Meccan",111],
+      [13,"Ar-Ra'd","الرعد","13","Medinan",43],
+      [14,"Ibrahim","ابراهيم","13","Meccan",52],
+      [15,"Al-Hijr","الحجر","14","Meccan",99],
+      [16,"An-Nahl","النحل","14","Meccan",128],
+      [17,"Al-Isra","الإسراء","15","Meccan",111],
+      [18,"Al-Kahf","الكهف","15-16","Meccan",110],
+      [19,"Maryam","مريم","16","Meccan",98],
+      [20,"Taha","طه","16","Meccan",135],
+      [21,"Al-Anbya","الأنبياء","17","Meccan",112],
+      [22,"Al-Hajj","الحج","17","Medinan",78],
+      [23,"Al-Mu'minun","المؤمنون","18","Meccan",118],
+      [24,"An-Nur","النور","18","Medinan",64],
+      [25,"Al-Furqan","الفرقان","18-19","Meccan",77],
+      [26,"Ash-Shu'ara","الشعراء","19","Meccan",227],
+      [27,"An-Naml","النمل","19-20","Meccan",93],
+      [28,"Al-Qasas","القصص","20","Meccan",88],
+      [29,"Al-'Ankabut","العنكبوت","20-21","Meccan",69],
+      [30,"Ar-Rum","الروم","21","Meccan",60],
+      [31,"Luqman","لقمان","21","Meccan",34],
+      [32,"As-Sajdah","السجدة","21","Meccan",30],
+      [33,"Al-Ahzab","الأحزاب","21-22","Medinan",73],
+      [34,"Saba","سبإ","22","Meccan",54],
+      [35,"Fatir","فاطر","22","Meccan",45],
+      [36,"Ya-Sin","يس","22-23","Meccan",83],
+      [37,"As-Saffat","الصافات","23","Meccan",182],
+      [38,"Sad","ص","23","Meccan",88],
+      [39,"Az-Zumar","الزمر","23-24","Meccan",75],
+      [40,"Ghafir","غافر","24","Meccan",85],
+      [41,"Fussilat","فصلت","24-25","Meccan",54],
+      [42,"Ash-Shuraa","الشورى","25","Meccan",53],
+      [43,"Az-Zukhruf","الزخرف","25","Meccan",89],
+      [44,"Ad-Dukhan","الدخان","25","Meccan",59],
+      [45,"Al-Jathiyah","الجاثية","25","Meccan",37],
+      [46,"Al-Ahqaf","الأحقاف","26","Meccan",35],
+      [47,"Muhammad","محمد","26","Medinan",38],
+      [48,"Al-Fath","الفتح","26","Medinan",29],
+      [49,"Al-Hujurat","الحجرات","26","Medinan",18],
+      [50,"Qaf","ق","26","Meccan",45],
+      [51,"Adh-Dhariyat","الذاريات","26-27","Meccan",60],
+      [52,"At-Tur","الطور","27","Meccan",49],
+      [53,"An-Najm","النجم","27","Meccan",62],
+      [54,"Al-Qamar","القمر","27","Meccan",55],
+      [55,"Ar-Rahman","الرحمن","27","Medinan",78],
+      [56,"Al-Waqi'ah","الواقعة","27","Meccan",96],
+      [57,"Al-Hadid","الحديد","27","Medinan",29],
+      [58,"Al-Mujadila","المجادلة","28","Medinan",22],
+      [59,"Al-Hashr","الحشر","28","Medinan",24],
+      [60,"Al-Mumtahanah","الممتحنة","28","Medinan",13],
+      [61,"As-Saf","الصف","28","Medinan",14],
+      [62,"Al-Jumu'ah","الجمعة","28","Medinan",11],
+      [63,"Al-Munafiqun","المنافقون","28","Medinan",11],
+      [64,"At-Taghabun","التغابن","28","Medinan",18],
+      [65,"At-Talaq","الطلاق","28","Medinan",12],
+      [66,"At-Tahrim","التحريم","28","Medinan",12],
+      [67,"Al-Mulk","الملك","29","Meccan",30],
+      [68,"Al-Qalam","القلم","29","Meccan",52],
+      [69,"Al-Haqqah","الحاقة","29","Meccan",52],
+      [70,"Al-Ma'arij","المعارج","29","Meccan",44],
+      [71,"Nuh","نوح","29","Meccan",28],
+      [72,"Al-Jinn","الجن","29","Meccan",28],
+      [73,"Al-Muzzammil","المزمل","29","Meccan",20],
+      [74,"Al-Muddaththir","المدثر","29","Meccan",56],
+      [75,"Al-Qiyamah","القيامة","29","Meccan",40],
+      [76,"Al-Insan","الانسان","29","Medinan",31],
+      [77,"Al-Mursalat","المرسلات","29","Meccan",50],
+      [78,"An-Naba","النبإ","30","Meccan",40],
+      [79,"An-Nazi'at","النازعات","30","Meccan",46],
+      [80,"'Abasa","عبس","30","Meccan",42],
+      [81,"At-Takwir","التكوير","30","Meccan",29],
+      [82,"Al-Infitar","الإنفطار","30","Meccan",19],
+      [83,"Al-Mutaffifin","المطففين","30","Meccan",36],
+      [84,"Al-Inshiqaq","الإنشقاق","30","Meccan",25],
+      [85,"Al-Buruj","البروج","30","Meccan",22],
+      [86,"At-Tariq","الطارق","30","Meccan",17],
+      [87,"Al-A'la","الأعلى","30","Meccan",19],
+      [88,"Al-Ghashiyah","الغاشية","30","Meccan",26],
+      [89,"Al-Fajr","الفجر","30","Meccan",30],
+      [90,"Al-Balad","البلد","30","Meccan",20],
+      [91,"Ash-Shams","الشمس","30","Meccan",15],
+      [92,"Al-Layl","الليل","30","Meccan",21],
+      [93,"Ad-Duhaa","الضحى","30","Meccan",11],
+      [94,"Ash-Sharh","الشرح","30","Meccan",8],
+      [95,"At-Tin","التين","30","Meccan",8],
+      [96,"Al-'Alaq","العلق","30","Meccan",19],
+      [97,"Al-Qadr","القدر","30","Meccan",5],
+      [98,"Al-Bayyinah","البينة","30","Medinan",8],
+      [99,"Az-Zalzalah","الزلزلة","30","Medinan",8],
+      [100,"Al-'Adiyat","العاديات","30","Meccan",11],
+      [101,"Al-Qari'ah","القارعة","30","Meccan",11],
+      [102,"At-Takathur","التكاثر","30","Meccan",8],
+      [103,"Al-'Asr","العصر","30","Meccan",3],
+      [104,"Al-Humazah","الهمزة","30","Meccan",9],
+      [105,"Al-Fil","الفيل","30","Meccan",5],
+      [106,"Quraysh","قريش","30","Meccan",4],
+      [107,"Al-Ma'un","الماعون","30","Meccan",7],
+      [108,"Al-Kawthar","الكوثر","30","Meccan",3],
+      [109,"Al-Kafirun","الكافرون","30","Meccan",6],
+      [110,"An-Nasr","النصر","30","Medinan",3],
+      [111,"Al-Masad","المسد","30","Meccan",5],
+      [112,"Al-Ikhlas","الإخلاص","30","Meccan",4],
+      [113,"Al-Falaq","الفلق","30","Meccan",5],
+      [114,"An-Nas","الناس","30","Meccan",6]
+    ];
+
+    const STORAGE_KEY = "hifz_companion_state_v1";
+    const TOTAL_VERSES = 6236;
+    const INTERVAL_DAYS = { "Mumtaz": 14, "Jayyid Jiddan": 7, "Jayyid": 3, "Needs Work": 1, "Not Rated": 5 };
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function addDays(iso, days) {
+      const d = new Date(iso + "T12:00:00");
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function defaultState() {
+      const progress = {};
+      SURAHS_DATA.forEach(s => {
+        progress[s[0]] = { memorized: 0, mastery: "Not Rated", lastRevised: "", nextRevision: "", revCount: 0, notes: "" };
+      });
+      return {
+        progress,
+        mistakes: [],
+        dailyRoutine: {}, // { 'YYYY-MM-DD': { sabaq: bool, sabqi: bool, manzil: bool } }
+        settings: { dailyGoal: 5, direction: "desc", dark: false }
+      };
+    }
+
+    let state = loadState();
+    let activeSurahId = null;
+    let statusFilter = "all";
+    let mistakeFilter = "pending";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          progress: Object.assign(def.progress, parsed.progress || {}),
+          mistakes: parsed.mistakes || [],
+          dailyRoutine: parsed.dailyRoutine || {},
+          settings: Object.assign(def.settings, parsed.settings || {})
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function getOpenMistakesCount(surahId) {
+      return state.mistakes.filter(m => m.surahId === surahId && !m.corrected).length;
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      let cursor = todayISO();
+      for (let i = 0; i < 365; i++) {
+        const day = state.dailyRoutine[cursor];
+        if (day && (day.sabaq || day.sabqi || day.manzil)) {
+          streak++;
+          cursor = addDays(cursor, -1);
+        } else if (i === 0) {
+          cursor = addDays(cursor, -1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("dark", !!state.settings.dark);
+      document.getElementById("themeBtn").textContent = state.settings.dark ? "☀️" : "🌙";
+      renderDashboard();
+      renderSurahList();
+      renderMistakes();
+      renderPlan();
+    }
+
+    function renderDashboard() {
+      let memTotal = 0, surahsDone = 0;
+      SURAHS_DATA.forEach(s => {
+        const p = state.progress[s[0]];
+        memTotal += p.memorized;
+        if (p.memorized >= s[5]) surahsDone++;
+      });
+      const remaining = TOTAL_VERSES - memTotal;
+      const pct = (memTotal / TOTAL_VERSES) * 100;
+      const openMistakes = state.mistakes.filter(m => !m.corrected).length;
+
+      document.getElementById("heroPct").textContent = pct.toFixed(1) + "%";
+      document.getElementById("heroMem").textContent = memTotal.toLocaleString();
+      document.getElementById("kpiSurahsDone").textContent = `${surahsDone}/114`;
+      document.getElementById("kpiRemaining").textContent = remaining.toLocaleString();
+      document.getElementById("kpiOpenMistakes").textContent = openMistakes;
+      document.getElementById("streakCount").textContent = computeStreak();
+
+      const circ = 263.89;
+      document.getElementById("progressRing").style.strokeDashoffset = circ - (circ * pct / 100);
+
+      const badge = document.getElementById("mistakeBadge");
+      badge.textContent = openMistakes;
+      badge.style.display = openMistakes > 0 ? "grid" : "none";
+
+      const goal = state.settings.dailyGoal || 5;
+      const daysLeft = Math.ceil(remaining / goal);
+      const finishDate = addDays(todayISO(), daysLeft);
+      document.getElementById("heroEst").textContent = remaining === 0
+        ? "MashaAllah! Full Quran memorized!"
+        : `At ${goal} ayahs/day → est. ${finishDate}`;
+      document.getElementById("sabaqDesc").textContent = `Target: ${goal} new verses today`;
+      document.getElementById("todayDateBadge").textContent = todayISO();
+
+      const todayRec = state.dailyRoutine[todayISO()] || {};
+      document.querySelectorAll(".routine-row").forEach(row => {
+        const k = row.dataset.key;
+        row.classList.toggle("done", !!todayRec[k]);
+      });
+
+      // Revision Due Queue
+      const today = todayISO();
+      const due = SURAHS_DATA.filter(s => {
+        const p = state.progress[s[0]];
+        if (p.memorized === 0) return false;
+        const hasErr = getOpenMistakesCount(s[0]) > 0;
+        const isOverdue = !p.nextRevision || p.nextRevision <= today;
+        return hasErr || isOverdue;
+      }).slice(0, 6);
+
+      document.getElementById("dueCountBadge").textContent = `${due.length} due`;
+      const q = document.getElementById("revisionQueue");
+      if (due.length === 0) {
+        q.innerHTML = `<div class="empty-state">No overdue revisions yet. Tap any Surah in the <strong>Surahs</strong> tab to start logging your Hifz.</div>`;
+      } else {
+        q.innerHTML = due.map(s => {
+          const p = state.progress[s[0]];
+          const errs = getOpenMistakesCount(s[0]);
+          return `
+            <div class="surah-card" onclick="openSurahModal(${s[0]})" style="margin-bottom:8px;">
+              <div class="surah-top">
+                <div class="surah-num">${s[0]}</div>
+                <div class="surah-names">
+                  <div class="surah-en">${s[1]} ${errs ? `<span class="badge badge-red">${errs} err</span>` : ""}</div>
+                  <div class="surah-sub">${p.memorized}/${s[5]} ayahs • ${p.lastRevised ? "Last: " + p.lastRevised : "Needs first revision"}</div>
+                </div>
+                <div class="surah-ar">${s[2]}</div>
+              </div>
+            </div>`;
+        }).join("");
+      }
+    }
+
+    function renderSurahList() {
+      const q = document.getElementById("surahSearch").value.trim().toLowerCase();
+      const juz = document.getElementById("juzFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = SURAHS_DATA.filter(s => {
+        const p = state.progress[s[0]];
+        const errs = getOpenMistakesCount(s[0]);
+        if (q && !s[1].toLowerCase().includes(q) && !s[2].includes(q) && String(s[0]) !== q) return false;
+        if (juz !== "all") {
+          const parts = s[3].split("-").map(Number);
+          const jNum = Number(juz);
+          if (parts.length === 1 && parts[0] !== jNum) return false;
+          if (parts.length === 2 && (jNum < parts[0] || jNum > parts[1])) return false;
+        }
+        if (statusFilter === "memorized" && p.memorized < s[5]) return false;
+        if (statusFilter === "in_progress" && (p.memorized === 0 || p.memorized >= s[5])) return false;
+        if (statusFilter === "not_started" && p.memorized > 0) return false;
+        if (statusFilter === "mistakes" && errs === 0) return false;
+        return true;
+      });
+
+      if (sort === "desc") list.sort((a, b) => b[0] - a[0]);
+      else if (sort === "short") list.sort((a, b) => a[5] - b[5]);
+      else if (sort === "mistakes") list.sort((a, b) => getOpenMistakesCount(b[0]) - getOpenMistakesCount(a[0]));
+      else list.sort((a, b) => a[0] - b[0]);
+
+      const container = document.getElementById("surahList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">No Surahs match your current filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(s => {
+        const p = state.progress[s[0]];
+        const rem = s[5] - p.memorized;
+        const pct = Math.round((p.memorized / s[5]) * 100);
+        const errs = getOpenMistakesCount(s[0]);
+        const isDone = p.memorized >= s[5];
+        return `
+          <div class="surah-card ${isDone ? "memorized" : ""}" onclick="openSurahModal(${s[0]})">
+            <div class="surah-top">
+              <div class="surah-num">${s[0]}</div>
+              <div class="surah-names">
+                <div class="surah-en">${s[1]} ${errs ? `<span class="badge badge-red">${errs} mistake${errs > 1 ? "s" : ""}</span>` : ""}</div>
+                <div class="surah-sub">Juz ${s[3]} • ${s[4]} • ${s[5]} ayahs</div>
+              </div>
+              <div class="surah-ar">${s[2]}</div>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+            <div class="surah-foot">
+              <span><strong>${p.memorized}</strong> memorized • <strong>${rem}</strong> left</span>
+              <span>${pct}% ${p.mastery !== "Not Rated" ? "• " + p.mastery : ""}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderMistakes() {
+      const list = state.mistakes.filter(m => {
+        if (mistakeFilter === "pending") return !m.corrected;
+        if (mistakeFilter === "corrected") return m.corrected;
+        return true;
+      }).sort((a, b) => b.id - a.id);
+
+      const container = document.getElementById("mistakesList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">No ${mistakeFilter === "all" ? "" : mistakeFilter} mistakes logged. Tap <strong>+ Log Mistake</strong> to track weak ayahs or Mutashabihat.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(m => {
+        const s = SURAHS_DATA[m.surahId - 1];
+        return `
+          <div class="mistake-item ${m.corrected ? "corrected" : ""}">
+            <div class="mistake-head">
+              <strong>${s[0]}. ${s[1]} — Ayah ${m.ayah || "?"}</strong>
+              <span class="badge ${m.corrected ? "badge-green" : "badge-red"}">${m.type}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Logged ${m.date}${m.corrected ? " • Corrected ✓" : ""}</div>
+            <div class="mistake-note">${m.note || "No notes added."}</div>
+            <div class="btn-row">
+              <button class="btn btn-sm ${m.corrected ? "btn-gray" : "btn-soft"}" onclick="toggleMistake(${m.id})">
+                ${m.corrected ? "Reopen" : "✓ Mark Corrected"}
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="deleteMistake(${m.id})">Delete</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderPlan() {
+      const goal = state.settings.dailyGoal || 5;
+      const dir = state.settings.direction || "desc";
+      document.getElementById("paceSlider").value = goal;
+      document.getElementById("paceVal").textContent = `${goal} / day`;
+      document.getElementById("directionSelect").value = dir;
+
+      let memTotal = 0;
+      SURAHS_DATA.forEach(s => memTotal += state.progress[s[0]].memorized);
+      const rem = TOTAL_VERSES - memTotal;
+      const days = Math.ceil(rem / goal);
+      const months = (days / 30.44).toFixed(1);
+      const finish = addDays(todayISO(), days);
+
+      document.getElementById("planSummaryBox").innerHTML = `
+        <strong>Remaining Verses:</strong> ${rem.toLocaleString()} ayahs<br>
+        <strong>Estimated Time:</strong> ${days.toLocaleString()} days (~${months} months)<br>
+        <strong>Target Completion:</strong> ${finish}<br>
+        <span style="font-size:12px; color:var(--text-muted);">Tip: Pair daily Sabaq with 20–30 min of Sabqi & Manzil for lifelong retention.</span>
+      `;
+
+      let ordered = [...SURAHS_DATA];
+      if (dir === "desc") ordered.reverse();
+      const upcoming = ordered.filter(s => state.progress[s[0]].memorized < s[5]).slice(0, 5);
+      document.getElementById("upcomingPlanList").innerHTML = upcoming.length
+        ? upcoming.map(s => {
+            const p = state.progress[s[0]];
+            const left = s[5] - p.memorized;
+            const dNeeded = Math.ceil(left / goal);
+            return `
+              <div class="surah-card" onclick="openSurahModal(${s[0]})" style="margin-bottom:8px;">
+                <div class="surah-top">
+                  <div class="surah-num">${s[0]}</div>
+                  <div class="surah-names">
+                    <div class="surah-en">${s[1]}</div>
+                    <div class="surah-sub">${left} ayahs left • ~${dNeeded} day${dNeeded > 1 ? "s" : ""} at ${goal}/day</div>
+                  </div>
+                  <div class="surah-ar">${s[2]}</div>
+                </div>
+              </div>`;
+          }).join("")
+        : `<div class="empty-state">All 114 Surahs memorized! Alhamdulillah!</div>`;
+    }
+
+    // Surah Modal Logic
+    window.openSurahModal = function(id) {
+      activeSurahId = id;
+      const s = SURAHS_DATA[id - 1];
+      const p = state.progress[id];
+      document.getElementById("mSurahTitle").textContent = `${s[0]}. ${s[1]}`;
+      document.getElementById("mSurahMeta").textContent = `Juz ${s[3]} • ${s[4]} • ${s[5]} Total Verses`;
+      document.getElementById("mSurahArabic").textContent = s[2];
+      document.getElementById("mMemSlider").max = s[5];
+      document.getElementById("mMemInput").max = s[5];
+      setModalMemorized(p.memorized, s[5]);
+      document.getElementById("mMastery").value = p.mastery;
+      document.getElementById("mNotes").value = p.notes || "";
+      document.getElementById("mQuranLink").href = `https://quran.com/${s[0]}`;
+      document.getElementById("surahModal").classList.add("open");
+    };
+
+    function setModalMemorized(val, max) {
+      const clamped = Math.max(0, Math.min(max, Number(val) || 0));
+      document.getElementById("mMemSlider").value = clamped;
+      document.getElementById("mMemInput").value = clamped;
+      document.getElementById("mMemLabel").textContent = `${clamped} / ${max} (${max - clamped} left)`;
+    }
+
+    function persistModalChanges() {
+      if (!activeSurahId) return;
+      const s = SURAHS_DATA[activeSurahId - 1];
+      const p = state.progress[activeSurahId];
+      p.memorized = Math.max(0, Math.min(s[5], Number(document.getElementById("mMemInput").value) || 0));
+      p.mastery = document.getElementById("mMastery").value;
+      p.notes = document.getElementById("mNotes").value.trim();
+      saveState();
+      renderAll();
+    }
+
+    window.toggleMistake = function(id) {
+      const m = state.mistakes.find(x => x.id === id);
+      if (m) {
+        m.corrected = !m.corrected;
+        saveState();
+        renderAll();
+        showToast(m.corrected ? "Marked as corrected ✓" : "Reopened mistake");
+      }
+    };
+
+    window.deleteMistake = function(id) {
+      state.mistakes = state.mistakes.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast("Mistake removed");
+    };
+
+    function openMistakeModal(prefillSurahId) {
+      if (prefillSurahId) document.getElementById("errSurah").value = prefillSurahId;
+      document.getElementById("errAyah").value = "";
+      document.getElementById("errNote").value = "";
+      document.getElementById("mistakeModal").classList.add("open");
+    }
+
+    // Initialization
+    (function init() {
+      // Populate Juz dropdown & Mistake Surah dropdown
+      const juzSel = document.getElementById("juzFilter");
+      for (let j = 1; j <= 30; j++) {
+        const o = document.createElement("option");
+        o.value = j; o.textContent = `Juz ${j}`;
+        juzSel.appendChild(o);
+      }
+      const errSel = document.getElementById("errSurah");
+      SURAHS_DATA.forEach(s => {
+        const o = document.createElement("option");
+        o.value = s[0]; o.textContent = `${s[0]}. ${s[1]} (${s[5]} ayahs)`;
+        errSel.appendChild(o);
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Theme toggle
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        state.settings.dark = !state.settings.dark;
+        saveState();
+        renderAll();
+      });
+
+      // Daily routine toggles
+      document.querySelectorAll(".routine-row").forEach(row => {
+        row.addEventListener("click", () => {
+          const t = todayISO();
+          if (!state.dailyRoutine[t]) state.dailyRoutine[t] = {};
+          const k = row.dataset.key;
+          state.dailyRoutine[t][k] = !state.dailyRoutine[t][k];
+          saveState();
+          renderDashboard();
+          if (state.dailyRoutine[t][k]) showToast(`${k.toUpperCase()} completed! BarakAllahu feek`);
+        });
+      });
+
+      // Filters
+      document.getElementById("surahSearch").addEventListener("input", renderSurahList);
+      document.getElementById("juzFilter").addEventListener("change", renderSurahList);
+      document.getElementById("sortSelect").addEventListener("change", renderSurahList);
+
+      document.querySelectorAll("#statusFilters .pill").forEach(p => {
+        p.addEventListener("click", () => {
+          document.querySelectorAll("#statusFilters .pill").forEach(x => x.classList.remove("active"));
+          p.classList.add("active");
+          statusFilter = p.dataset.filter;
+          renderSurahList();
+        });
+      });
+
+      document.querySelectorAll("#mistakeFilters .pill").forEach(p => {
+        p.addEventListener("click", () => {
+          document.querySelectorAll("#mistakeFilters .pill").forEach(x => x.classList.remove("active"));
+          p.classList.add("active");
+          mistakeFilter = p.dataset.mfilter;
+          renderMistakes();
+        });
+      });
+
+      // Surah Modal Controls
+      document.getElementById("mMemSlider").addEventListener("input", e => {
+        const s = SURAHS_DATA[activeSurahId - 1];
+        setModalMemorized(e.target.value, s[5]);
+        persistModalChanges();
+      });
+      document.getElementById("mMemInput").addEventListener("input", e => {
+        const s = SURAHS_DATA[activeSurahId - 1];
+        setModalMemorized(e.target.value, s[5]);
+        persistModalChanges();
+      });
+      document.querySelectorAll(".stepper-row button").forEach(b => {
+        b.addEventListener("click", () => {
+          const s = SURAHS_DATA[activeSurahId - 1];
+          const cur = Number(document.getElementById("mMemInput").value) || 0;
+          setModalMemorized(cur + Number(b.dataset.delta), s[5]);
+          persistModalChanges();
+        });
+      });
+      document.getElementById("mMarkFullBtn").addEventListener("click", () => {
+        const s = SURAHS_DATA[activeSurahId - 1];
+        setModalMemorized(s[5], s[5]);
+        persistModalChanges();
+        showToast(`${s[1]} marked 100% memorized!`);
+      });
+      document.getElementById("mMastery").addEventListener("change", persistModalChanges);
+      document.getElementById("mNotes").addEventListener("input", persistModalChanges);
+      document.getElementById("mLogRevisionBtn").addEventListener("click", () => {
+        const p = state.progress[activeSurahId];
+        const today = todayISO();
+        const interval = INTERVAL_DAYS[p.mastery] || 5;
+        p.lastRevised = today;
+        p.nextRevision = addDays(today, interval);
+        p.revCount = (p.revCount || 0) + 1;
+        saveState();
+        renderAll();
+        showToast(`Revision logged! Next review: ${p.nextRevision}`);
+      });
+      document.getElementById("mQuickMistakeBtn").addEventListener("click", () => {
+        document.getElementById("surahModal").classList.remove("open");
+        openMistakeModal(activeSurahId);
+      });
+      document.getElementById("mCloseBtn").addEventListener("click", () => {
+        document.getElementById("surahModal").classList.remove("open");
+      });
+      document.getElementById("surahModal").addEventListener("click", e => {
+        if (e.target.id === "surahModal") e.target.classList.remove("open");
+      });
+
+      // Mistake Modal Controls
+      document.getElementById("openNewMistakeBtn").addEventListener("click", () => openMistakeModal());
+      document.getElementById("closeMistakeBtn").addEventListener("click", () => {
+        document.getElementById("mistakeModal").classList.remove("open");
+      });
+      document.getElementById("mistakeModal").addEventListener("click", e => {
+        if (e.target.id === "mistakeModal") e.target.classList.remove("open");
+      });
+      document.getElementById("saveMistakeBtn").addEventListener("click", () => {
+        const surahId = Number(document.getElementById("errSurah").value);
+        const ayah = document.getElementById("errAyah").value.trim();
+        const type = document.getElementById("errType").value;
+        const note = document.getElementById("errNote").value.trim();
+        state.mistakes.push({ id: Date.now(), surahId, ayah, type, note, date: todayISO(), corrected: false });
+        saveState();
+        document.getElementById("mistakeModal").classList.remove("open");
+        renderAll();
+        showToast("Mistake logged");
+      });
+
+      // Plan settings
+      document.getElementById("paceSlider").addEventListener("input", e => {
+        state.settings.dailyGoal = Number(e.target.value);
+        saveState();
+        renderDashboard();
+        renderPlan();
+      });
+      document.getElementById("directionSelect").addEventListener("change", e => {
+        state.settings.direction = e.target.value;
+        saveState();
+        renderPlan();
+      });
+
+      // Export CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const header = ["Surah #","Surah Name","Arabic Name","Juz","Type","Total Verses","Memorized","Remaining","% Done","Status","Mistakes","Last Revised","Next Revision","Mastery","Notes"];
+        const rows = SURAHS_DATA.map(s => {
+          const p = state.progress[s[0]];
+          const rem = s[5] - p.memorized;
+          const pct = ((p.memorized / s[5]) * 100).toFixed(1) + "%";
+          const status = p.memorized === 0 ? "Not Started" : (p.memorized >= s[5] ? "Memorized" : "In Progress");
+          const errs = getOpenMistakesCount(s[0]);
+          const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+          return [s[0], s[1], s[2], s[3], s[4], s[5], p.memorized, rem, pct, status, errs, p.lastRevised, p.nextRevision, p.mastery, p.notes].map(esc).join(",");
+        });
+        const csv = "\uFEFF" + header.join(",") + "\n" + rows.join("\n");
+        downloadFile(csv, "Quran_Memorization_Plan_Export.csv", "text/csv;charset=utf-8");
+        showToast("CSV exported!");
+      });
+
+      // Export / Import JSON
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        downloadFile(JSON.stringify(state, null, 2), "Hifz_Companion_Backup.json", "application/json");
+        showToast("Backup downloaded!");
+      });
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        document.getElementById("importFileInput").click();
+      });
+      document.getElementById("importFileInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed.progress) throw new Error("Invalid backup");
+            state = Object.assign(defaultState(), parsed);
+            saveState();
+            renderAll();
+            showToast("Backup restored!");
+          } catch {
+            showToast("Invalid backup file");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function downloadFile(content, filename, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
